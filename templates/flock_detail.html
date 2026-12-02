@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block title %}Flock Details | PoultryPro{% endblock %}
+
+{% block content %}
+
+<div class="flock-form-page">
+
+    <div class="flock-form-heading">
+
+        <a href="{{ url_for('flock_list') }}">
+            ← Back to Flock Management
+        </a>
+
+        <h1>Flock Details</h1>
+
+        <p>Batch: {{ flock.batch_number }}</p>
+
+    </div>
+
+
+    <div class="flock-summary">
+
+        <div class="flock-summary-card">
+            <span>Birds Purchased</span>
+            <h2>{{ flock.quantity_received }}</h2>
+        </div>
+
+        <div class="flock-summary-card">
+            <span>Current Population</span>
+            <h2>{{ flock.current_quantity }}</h2>
+        </div>
+
+        <div class="flock-summary-card">
+            <span>Total Mortality</span>
+            <h2>{{ total_mortality }}</h2>
+        </div>
+
+    </div>
+
+
+    <!-- FLOCK INFORMATION -->
+
+    <div class="flock-table-panel">
+
+        <h2>Batch Information</h2>
+
+        <div class="detail-grid">
+
+            <div>
+                <span>Batch Number</span>
+                <strong>{{ flock.batch_number }}</strong>
+            </div>
+
+            <div>
+                <span>Breed</span>
+                <strong>{{ flock.breed }}</strong>
+            </div>
+
+            <div>
+                <span>Bird Type</span>
+                <strong>{{ flock.bird_type }}</strong>
+            </div>
+
+            <div>
+                <span>Purchase Date</span>
+                <strong>{{ flock.purchase_date }}</strong>
+            </div>
+
+            <div>
+                <span>Hatch Date</span>
+                <strong>{{ flock.hatch_date or 'Not recorded' }}</strong>
+            </div>
+
+            <div>
+                <span>Flock Age</span>
+                <strong>
+                    {% if age_days is not none %}
+                        {{ age_days }} days
+                    {% else %}
+                        Not available
+                    {% endif %}
+                </strong>
+            </div>
+
+            <div>
+                <span>Supplier</span>
+                <strong>{{ flock.supplier or 'Not recorded' }}</strong>
+            </div>
+
+            <div>
+                <span>Purchase Cost</span>
+                <strong>KSh {{ "{:,.2f}".format(flock.purchase_cost) }}</strong>
+            </div>
+
+            <div>
+                <span>Poultry House</span>
+                <strong>{{ flock.house_name or 'Not assigned' }}</strong>
+            </div>
+
+        </div>
+
+        {% if flock.notes %}
+            <p class="flock-notes">
+                <strong>Notes:</strong> {{ flock.notes }}
+            </p>
+        {% endif %}
+
+    </div>
+
+
+    <!-- MORTALITY FORM -->
+
+    <div class="flock-table-panel">
+
+        <h2>Record Mortality</h2>
+
+        <form method="POST"
+              action="{{ url_for('record_mortality', flock_id=flock.id) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Number of Birds Lost *</label>
+
+                    <input type="number"
+                           name="quantity"
+                           min="1"
+                           max="{{ flock.current_quantity }}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Date *</label>
+
+                    <input type="date"
+                           name="death_date"
+                           max="{{ today }}"
+                           value="{{ today }}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Cause of Mortality</label>
+
+                    <select name="cause">
+
+                        <option value="">Select Cause</option>
+
+                        <option value="Disease">Disease</option>
+
+                        <option value="Injury">Injury</option>
+
+                        <option value="Predator">Predator</option>
+
+                        <option value="Heat Stress">Heat Stress</option>
+
+                        <option value="Unknown">Unknown</option>
+
+                        <option value="Other">Other</option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Notes</label>
+
+                <textarea name="notes" rows="2"
+                          placeholder="Additional mortality details"></textarea>
+            </div>
+
+            <button type="submit" class="flock-submit-btn">
+                Save Mortality Record
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- TRANSFER FORM -->
+
+    <div class="flock-table-panel">
+
+        <h2>Transfer Birds to Another House</h2>
+
+        <form method="POST"
+              action="{{ url_for('transfer_flock', flock_id=flock.id) }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Number of Birds *</label>
+
+                    <input type="number"
+                           name="quantity"
+                           min="1"
+                           max="{{ flock.current_quantity }}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>From House *</label>
+
+                    <input type="text"
+                           name="from_house"
+                           value="{{ flock.house_name or '' }}"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>To House *</label>
+
+                    <input type="text"
+                           name="to_house"
+                           placeholder="Example: House B"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label>Transfer Date *</label>
+
+                    <input type="date"
+                           name="transfer_date"
+                           max="{{ today }}"
+                           value="{{ today }}"
+                           required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Transfer Notes</label>
+
+                <textarea name="notes" rows="2"></textarea>
+            </div>
+
+            <button type="submit" class="flock-submit-btn">
+                Record Transfer
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- MORTALITY HISTORY -->
+
+    <div class="flock-table-panel">
+
+        <h2>Mortality History</h2>
+
+        {% if mortality %}
+
+        <div class="table-responsive">
+
+            <table class="flock-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Birds Lost</th>
+                        <th>Cause</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in mortality %}
+
+                    <tr>
+                        <td>{{ record.death_date }}</td>
+
+                        <td>{{ record.quantity }}</td>
+
+                        <td>{{ record.cause or 'Not specified' }}</td>
+
+                        <td>{{ record.notes or '-' }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No mortality records available.</p>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- TRANSFER HISTORY -->
+
+    <div class="flock-table-panel">
+
+        <h2>Transfer History</h2>
+
+        {% if transfers %}
+
+        <div class="table-responsive">
+
+            <table class="flock-table">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Birds Moved</th>
+                        <th>From House</th>
+                        <th>To House</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for transfer in transfers %}
+
+                    <tr>
+                        <td>{{ transfer.transfer_date }}</td>
+
+                        <td>{{ transfer.quantity }}</td>
+
+                        <td>{{ transfer.from_house }}</td>
+
+                        <td>{{ transfer.to_house }}</td>
+
+                        <td>{{ transfer.notes or '-' }}</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No transfer records available.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

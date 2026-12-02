@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | PoultryPro</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/website.css') }}">
+
+    <style>
+        body {
+            background: #edf5ef;
+            font-family: Arial, sans-serif;
+        }
+
+        .register-wrapper {
+            max-width: 650px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .register-card {
+            background: white;
+            padding: 35px;
+            border-radius: 14px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+        }
+
+        .register-heading {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .register-heading h1 {
+            color: #176b3a;
+            margin-bottom: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 17px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+            color: #34423a;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd8cf;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #198754;
+            box-shadow: 0 0 0 2px rgba(25,135,84,0.12);
+        }
+
+        .register-submit {
+            width: 100%;
+            padding: 14px;
+            background: #198754;
+            border: none;
+            border-radius: 7px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .register-submit:hover {
+            background: #126b40;
+        }
+
+        .register-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .register-footer a {
+            color: #198754;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .flash-message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            background: #fde8e8;
+            color: #a12626;
+        }
+
+        .flash-success {
+            background: #e1f4e7;
+            color: #176b3a;
+        }
+
+        @media(max-width: 550px) {
+            .register-card {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-wrapper">
+
+    <div class="register-card">
+
+        <div class="register-heading">
+            <h1>🐔 PoultryPro</h1>
+            <h2>Create Your Farm Account</h2>
+            <p>Register to start managing your poultry farm.</p>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash-message {% if category == 'success' %}flash-success{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="full_name"
+                       placeholder="Enter your full name"
+                       maxlength="100" required>
+            </div>
+
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email"
+                       placeholder="Enter your email address"
+                       maxlength="254" required>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" name="phone_number"
+                       placeholder="e.g. 0712345678"
+                       maxlength="20" required>
+            </div>
+
+            <div class="form-group">
+                <label>Farm Name</label>
+                <input type="text" name="farm_name"
+                       placeholder="Enter your poultry farm name"
+                       maxlength="100" required>
+            </div>
+
+            <div class="form-group">
+                <label>Farm Location</label>
+                <input type="text" name="farm_location"
+                       placeholder="County, town or village"
+                       maxlength="150" required>
+            </div>
+
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Create a password"
+                       minlength="8" maxlength="128" required>
+            </div>
+
+            <div class="form-group">
+                <label>Confirm Password</label>
+                <input type="password" name="confirm_password"
+                       placeholder="Confirm your password"
+                       minlength="8" maxlength="128" required>
+            </div>
+
+            <button type="submit" class="register-submit">
+                Create Farm Account
+            </button>
+
+        </form>
+
+        <div class="register-footer">
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login Here</a>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

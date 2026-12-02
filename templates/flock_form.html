@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Register Flock | PoultryPro{% endblock %}
+
+{% block content %}
+
+<div class="flock-form-page">
+
+    <div class="flock-form-heading">
+
+        <a href="{{ url_for('flock_list') }}">
+            ← Back to Flock Management
+        </a>
+
+        <h1>Register New Flock</h1>
+
+        <p>Enter the details of your new poultry batch.</p>
+
+    </div>
+
+
+    <div class="flock-form-card">
+
+        <form method="POST"
+              action="{{ url_for('add_flock') }}">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <h3>Batch Information</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Batch Number *</label>
+
+                    <input
+                        type="text"
+                        name="batch_number"
+                        placeholder="Example: BATCH-001"
+                        maxlength="50"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Poultry Breed *</label>
+
+                    <select name="breed" required>
+
+                        <option value="">Select Breed</option>
+
+                        <option value="Isa Brown">Isa Brown</option>
+
+                        <option value="Lohmann Brown">Lohmann Brown</option>
+
+                        <option value="Hy-Line Brown">Hy-Line Brown</option>
+
+                        <option value="Novogen Brown">Novogen Brown</option>
+
+                        <option value="Kuroiler">Kuroiler</option>
+
+                        <option value="Other">Other</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Number of Birds Purchased *</label>
+
+                    <input
+                        type="number"
+                        name="quantity_received"
+                        min="1"
+                        placeholder="Example: 500"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Purchase Date *</label>
+
+                    <input
+                        type="date"
+                        name="purchase_date"
+                        max="{{ today }}"
+                        required
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Hatch Date</label>
+
+                    <input
+                        type="date"
+                        name="hatch_date"
+                        max="{{ today }}"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Supplier Name</label>
+
+                    <input
+                        type="text"
+                        name="supplier"
+                        placeholder="Enter supplier name"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Total Purchase Cost (KSh)</label>
+
+                    <input
+                        type="number"
+                        name="purchase_cost"
+                        min="0"
+                        step="0.01"
+                        value="0"
+                    >
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label>Poultry House</label>
+
+                    <input
+                        type="text"
+                        name="house_name"
+                        placeholder="Example: House A"
+                    >
+
+                </div>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label>Additional Notes</label>
+
+                <textarea
+                    name="notes"
+                    rows="4"
+                    placeholder="Enter additional information about this flock..."
+                ></textarea>
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <a href="{{ url_for('flock_list') }}"
+                   class="cancel-btn">
+                    Cancel
+                </a>
+
+                <button type="submit" class="flock-submit-btn">
+                    Save Flock
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

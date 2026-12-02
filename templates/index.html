@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome | PoultryPro{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+
+    <div class="hero-content">
+
+        <span class="tag">SMART LAYER FARM MANAGEMENT</span>
+
+        <h1>Manage Your Poultry Farm Smarter</h1>
+
+        <p>
+            Manage your layers, monitor egg production,
+            track feed consumption, control expenses
+            and grow your poultry business with PoultryPro.
+        </p>
+
+        <a href="{{ url_for('register') }}" class="btn">
+            Create Your Account →
+        </a>
+
+        <p class="login-prompt">
+            Already registered?
+            <a href="{{ url_for('login') }}">Login here</a>
+        </p>
+
+    </div>
+
+    <div class="hero-image">
+
+        <img
+            src="https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?w=900"
+            alt="Poultry chickens"
+        >
+
+    </div>
+
+</section>
+
+<section class="features">
+
+    <h2>Everything Your Layer Farm Needs</h2>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <h3>🐔 Flock Management</h3>
+            <p>Manage birds and monitor flock records.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>🥚 Egg Production</h3>
+            <p>Monitor daily egg collection and sales.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>🌽 Feed Management</h3>
+            <p>Monitor feed purchases and consumption.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>💰 Financial Management</h3>
+            <p>Track farm expenses, income and profits.</p>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

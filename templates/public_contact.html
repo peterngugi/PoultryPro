@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact PoultryPro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/website.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">🐔 PoultryPro <span>Smart Poultry Farming</span></div>
+    <nav>
+        <a href="{{ url_for('website.home') }}">Home</a>
+        <a href="{{ url_for('website.about') }}">About</a>
+        <a href="{{ url_for('website.products') }}">Products</a>
+        <a href="{{ url_for('website.contact') }}">Contact</a>
+    </nav>
+    <div class="nav-buttons">
+        <a class="login-btn" href="{{ url_for('login') }}">Login</a>
+        <a class="register-btn" href="{{ url_for('register') }}">Register</a>
+    </div>
+</header>
+
+<section class="features">
+    <div class="section-heading">
+        <h2>Contact PoultryPro</h2>
+        <p>We would love to hear from you.</p>
+    </div>
+
+    <div class="feature-card">
+        <h3>Get in Touch</h3>
+        <p>
+            For PoultryPro enquiries, account assistance
+            and technical support, contact our team.
+        </p>
+
+        <p>Email: Add your official email address</p>
+        <p>Phone: Add your official phone number</p>
+        <p>Location: Kenya</p>
+    </div>
+</section>
+
+<footer>
+    <h3>PoultryPro</h3>
+    <p>Smart technology for modern poultry farming.</p>
+</footer>
+
+</body>
+</html>

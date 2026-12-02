@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="egg-page">
+
+    <div class="egg-header">
+        <div>
+            <h1>Egg Production Management</h1>
+            <p>Record collection, monitor egg stock and manage sales.</p>
+        </div>
+        <a class="egg-report-link" href="{{ url_for('egg_reports') }}">
+            View Reports
+        </a>
+    </div>
+
+    <div class="egg-summary">
+        <div class="egg-card">
+            <span>Today's Collection</span>
+            <h2>{{ total_today }}</h2>
+            <small>Saleable eggs</small>
+        </div>
+
+        <div class="egg-card">
+            <span>Broken Eggs Today</span>
+            <h2>{{ today_production.broken }}</h2>
+        </div>
+
+        <div class="egg-card">
+            <span>Today's Sales</span>
+            <h2>KSh {{ "%.2f"|format(sales_today) }}</h2>
+        </div>
+
+        <div class="egg-card">
+            <span>Monthly Sales</span>
+            <h2>KSh {{ "%.2f"|format(monthly_sales) }}</h2>
+        </div>
+    </div>
+
+    <section class="egg-stock-panel">
+        <h2>Available Egg Stock</h2>
+
+        <div class="egg-stock-grid">
+            {% for grade in ["Small", "Medium", "Large", "Extra Large"] %}
+            <div class="egg-stock-item">
+                <span>{{ grade }}</span>
+                <strong>{{ stock[grade] }}</strong>
+                <small>Eggs available</small>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <div class="egg-forms">
+
+        <section class="egg-panel">
+            <h2>Record Daily Collection</h2>
+
+            {% if flocks %}
+            <form method="POST"
+                  action="{{ url_for('record_egg_production') }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label>Select Flock</label>
+                <select name="flock_id" required>
+                    <option value="">Choose batch</option>
+                    {% for flock in flocks %}
+                    <option value="{{ flock.id }}">
+                        {{ flock.batch_number }}
+                        ({{ flock.current_quantity }} birds)
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label>Collection Date</label>
+                <input type="date" name="production_date"
+                       value="{{ today }}" max="{{ today }}" required>
+
+                <label>Small Eggs</label>
+                <input type="number" name="small_eggs"
+                       min="0" step="1" value="0" required>
+
+                <label>Medium Eggs</label>
+                <input type="number" name="medium_eggs"
+                       min="0" step="1" value="0" required>
+
+                <label>Large Eggs</label>
+                <input type="number" name="large_eggs"
+                       min="0" step="1" value="0" required>
+
+                <label>Extra Large Eggs</label>
+                <input type="number" name="extra_large_eggs"
+                       min="0" step="1" value="0" required>
+
+                <label>Broken Eggs</label>
+                <input type="number" name="broken_eggs"
+                       min="0" step="1" value="0" required>
+
+                <label>Notes</label>
+                <textarea name="notes" rows="2"></textarea>
+
+                <button type="submit">Save Egg Collection</button>
+            </form>
+            {% else %}
+            <p>Add a flock in Flock Management before recording production.</p>
+            {% endif %}
+        </section>
+
+        <section class="egg-panel">
+            <h2>Record Egg Sale</h2>
+
+            <form method="POST"
+                  action="{{ url_for('record_egg_sale') }}">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label>Egg Grade</label>
+                <select name="egg_grade" required>
+                    <option value="">Select grade</option>
+                    {% for grade in ["Small", "Medium", "Large", "Extra Large"] %}
+                    <option value="{{ grade }}">
+                        {{ grade }} ({{ stock[grade] }} available)
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label>Quantity Sold</label>
+                <input type="number" name="quantity"
+                       min="1" step="1" required>
+
+                <label>Selling Price per Egg (KSh)</label>
+                <input type="number" name="unit_price"
+                       min="0" step="0.01" required>
+
+                <label>Customer Name</label>
+                <input type="text" name="customer"
+                       placeholder="Customer or business">
+
+                <label>Sale Date</label>
+                <input type="date" name="sale_date"
+                       value="{{ today }}" max="{{ today }}" required>
+
+                <label>Notes</label>
+                <textarea name="notes" rows="2"></textarea>
+
+                <button type="submit">Save Egg Sale</button>
+            </form>
+        </section>
+
+    </div>
+
+    <section class="egg-table-panel">
+        <h2>Recent Egg Production</h2>
+
+        {% if production_history %}
+        <div class="table-responsive">
+            <table class="egg-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Flock</th>
+                        <th>Small</th>
+                        <th>Medium</th>
+                        <th>Large</th>
+                        <th>Extra Large</th>
+                        <th>Broken</th>
+                        <th>Total Saleable</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in production_history %}
+                    <tr>
+                        <td>{{ record.production_date }}</td>
+                        <td>{{ record.batch_number }}</td>
+                        <td>{{ record.small_eggs }}</td>
+                        <td>{{ record.medium_eggs }}</td>
+                        <td>{{ record.large_eggs }}</td>
+                        <td>{{ record.extra_large_eggs }}</td>
+                        <td>{{ record.broken_eggs }}</td>
+                        <td><strong>{{ record.total_eggs }}</strong></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>No egg production records available.</p>
+        {% endif %}
+    </section>
+
+    <section class="egg-table-panel">
+        <h2>Recent Egg Sales</h2>
+
+        {% if sales_history %}
+        <div class="table-responsive">
+            <table class="egg-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Grade</th>
+                        <th>Quantity</th>
+                        <th>Price per Egg</th>
+                        <th>Customer</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sale in sales_history %}
+                    <tr>
+                        <td>{{ sale.sale_date }}</td>
+                        <td>{{ sale.egg_grade }}</td>
+                        <td>{{ sale.quantity }}</td>
+                        <td>KSh {{ "%.2f"|format(sale.unit_price) }}</td>
+                        <td>{{ sale.customer or "-" }}</td>
+                        <td>
+                            <strong>
+                                KSh {{ "%.2f"|format(sale.quantity * sale.unit_price) }}
+                            </strong>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p>No egg sales have been recorded.</p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

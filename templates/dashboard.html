@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | PoultryPro{% endblock %}
+
+{% block content %}
+
+<div class="app-dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar" id="sidebar">
+
+        <div class="sidebar-brand">
+            <span>🐔</span>
+            <div>
+                <h2>PoultryPro</h2>
+                <small>Farm Management</small>
+            </div>
+        </div>
+
+        <div class="sidebar-section">
+            MAIN MENU
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a href="{{ url_for('dashboard') }}"
+               class="menu-link active">
+                <span>▦</span> Dashboard
+            </a>
+
+            <a href="{{url_for('flock_list')}}" 
+            class="menu-link">
+                <span>🐔</span> Flock Management
+            </a>
+
+            <a href="{{url_for('egg_production')}}" class="menu-link">
+                <span>🥚</span> Egg Production
+            </a>
+
+            <a href="{{url_for('feed_management')}}" class="menu-link">
+                <span>🌽</span> Feed Management
+            </a>
+
+            <a href="{{url_for('health_vaccination')}}" class="menu-link">
+                <span>💊</span> Health & Vaccination
+            </a>
+
+            <a href="{{url_for('inventory_management')}}" class="menu-link">
+                <span>📦</span> Inventory
+            </a>
+
+             <a href="{{url_for('financial_management')}}" class="menu-link">
+                <span>💰</span> Profit/loss
+            </a>
+
+           
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="farm-profile">
+                <div class="farm-avatar">🐓</div>
+                <div>
+                    <strong>My Poultry Farm</strong>
+                    <small>Layer Farm</small>
+                </div>
+            </div>
+
+            <form action="{{ url_for('logout') }}" method="POST">
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit" class="sidebar-logout">
+                    ↪ Logout
+                </button>
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="dashboard-main">
+
+        <!-- TOP BAR -->
+
+        <header class="dashboard-topbar">
+
+            <div class="topbar-left">
+
+                <button class="menu-toggle"
+                        id="menuToggle"
+                        aria-label="Toggle navigation">
+                    ☰
+                </button>
+
+                <div>
+                    <h2>Dashboard</h2>
+                    <small>Overview of your poultry farm</small>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="user-info">
+                    <div class="user-avatar">
+                        {{ user.full_name[0]|upper }}
+                    </div>
+
+                    <div>
+                        <strong>{{ user.full_name }}</strong>
+                        <small>Farm Administrator</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD CONTENT -->
+
+        <section class="dashboard-content">
+
+            <div class="welcome-section">
+
+                <div>
+                    <h1>Good day, {{ user.full_name }}! 👋</h1>
+
+                    <p>
+                        Here is what's happening on your layer farm.
+                    </p>
+                </div>
+
+                <div class="dashboard-date" id="currentDate">
+                </div>
+
+            </div>
+
+
+            <!-- STATISTICS CARDS -->
+
+            <div class="dashboard-stats">
+
+                <div class="dashboard-card">
+
+                    <div class="card-top">
+                        <span>Total Birds</span>
+                        <span class="card-icon green">🐔</span>
+                    </div>
+
+                    <h2>{{ stats.total_birds }}</h2>
+
+                    <small>Registered layers</small>
+
+                </div>
+
+
+                <div class="dashboard-card">
+
+                    <div class="card-top">
+                        <span>Eggs Collected</span>
+                        <span class="card-icon orange">🥚</span>
+                    </div>
+
+                    <h2>{{ stats.eggs_today }}</h2>
+
+                    <small>Today's production</small>
+
+                </div>
+
+
+                <div class="dashboard-card">
+
+                    <div class="card-top">
+                        <span>Mortality</span>
+                        <span class="card-icon red">📉</span>
+                    </div>
+
+                    <h2>{{ stats.mortality_today }}</h2>
+
+                    <small>Birds lost today</small>
+
+                </div>
+
+
+                <div class="dashboard-card">
+
+                    <div class="card-top">
+                        <span>Feed Stock</span>
+                        <span class="card-icon blue">🌽</span>
+                    </div>
+
+                    <h2>{{ stats.feed_stock }} kg</h2>
+
+                    <small>Available feed</small>
+
+                </div>
+
+            </div>
+
+
+            <!-- CHARTS -->
+
+            <div class="dashboard-grid">
+
+                <div class="panel production-panel">
+
+                    <div class="panel-header">
+
+                        <div>
+                            <h3>Egg Production Overview</h3>
+                            <p>Daily egg collection statistics</p>
+                        </div>
+
+                        <span class="panel-label">Last 7 days</span>
+
+                    </div>
+
+                    <div class="chart-container">
+
+                        <canvas id="productionChart"></canvas>
+
+                    </div>
+
+                    <p class="empty-chart-note">
+                        Production records will appear here
+                        once egg collection is recorded.
+                    </p>
+
+                </div>
+
+
+                <div class="panel flock-panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Flock Overview</h3>
+                            <p>Bird population status</p>
+                        </div>
+                    </div>
+
+                    <div class="flock-circle">
+
+                        <div class="circle-content">
+                            <h2>{{ stats.total_birds }}</h2>
+                            <small>Total Birds</small>
+                        </div>
+
+                    </div>
+
+                    <div class="flock-details">
+
+                        <div>
+                            <span class="legend-dot healthy"></span>
+                            Healthy birds
+                            <strong>Awaiting records</strong>
+                        </div>
+
+                        <div>
+                            <span class="legend-dot mortality"></span>
+                            Mortality
+                            <strong>{{ stats.mortality_today }}</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- FINANCIAL SUMMARY -->
+
+            <div class="panel financial-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Financial Summary</h3>
+                        <p>Current monthly farm performance</p>
+                    </div>
+                </div>
+
+                <div class="financial-grid">
+
+                    <div class="financial-item">
+                        <span>Monthly Income</span>
+                        <h2>
+                            KSh {{ "{:,.2f}".format(stats.monthly_income) }}
+                        </h2>
+                    </div>
+
+                    <div class="financial-item">
+                        <span>Monthly Expenses</span>
+                        <h2>
+                            KSh {{ "{:,.2f}".format(stats.monthly_expenses) }}
+                        </h2>
+                    </div>
+
+                    <div class="financial-item">
+                        <span>Net Profit</span>
+                        <h2>
+                            KSh {{ "{:,.2f}".format(stats.net_profit) }}
+                        </h2>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RECENT ACTIVITIES -->
+
+            <div class="panel activities-panel">
+
+                <div class="panel-header">
+
+                    <div>
+                        <h3>Recent Farm Activities</h3>
+                        <p>Latest farm operations</p>
+                    </div>
+
+                </div>
+
+                <div class="empty-activities">
+
+                    <span>📋</span>
+
+                    <h3>No activities recorded yet</h3>
+
+                    <p>
+                        Your farm activities will appear here
+                        when you start recording operations.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+{% endblock %}

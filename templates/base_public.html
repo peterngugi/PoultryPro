@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}PoultryPro Farm{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/website.css') }}">
+</head>
+
+<body>
+
+<header class="poultry-header">
+
+    <div class="header-container">
+
+        <!-- BRAND -->
+        <a href="{{ url_for('website.home') }}" class="brand">
+            <span class="brand-icon">🐔</span>
+            <span class="brand-name">
+                Poultry<span>Pro</span>
+                <small>SMART FARM MANAGEMENT</small>
+            </span>
+        </a>
+
+        <!-- NAVIGATION -->
+        <nav class="poultry-nav">
+            <a href="{{ url_for('website.home') }}">Home</a>
+            <a href="{{ url_for('website.about') }}">About Us</a>
+            <a href="{{ url_for('website.products') }}">Features</a>
+            <a href="{{ url_for('website.contact') }}">Contact</a>
+        </nav>
+
+        <!-- ACTION BUTTONS -->
+        <div class="header-buttons">
+            <a href="{{ url_for('login') }}" class="admin-btn">
+                Farm Admin Login
+            </a>
+
+            <a href="{{ url_for('register') }}" class="start-btn">
+                Get Started
+            </a>
+        </div>
+
+    </div>
+
+</header>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+
+<footer class="public-footer">
+
+    <h2>🐔 PoultryPro</h2>
+
+    <p>
+        Smart poultry farming. Quality products.
+        Better customer experience.
+    </p>
+
+    <p>
+        &copy; {{ 2026 }} PoultryPro Farm.
+        All Rights Reserved.
+    </p>
+
+</footer>
+
+</body>
+</html>

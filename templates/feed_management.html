@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="feed-page">
+
+    <div class="feed-header">
+        <div>
+            <h1>Feed Management</h1>
+            <p>Manage feed purchases, stock and daily consumption.</p>
+        </div>
+    </div>
+
+    <div class="feed-summary">
+        <div class="feed-card">
+            <span>Total Feed Stock</span>
+            <h2>{{ "%.2f"|format(total_stock) }} kg</h2>
+        </div>
+
+        <div class="feed-card">
+            <span>Feed Products</span>
+            <h2>{{ feeds|length }}</h2>
+        </div>
+
+        <div class="feed-card">
+            <span>Low Stock Products</span>
+            <h2>
+                {{ low_stock_count }}
+            </h2>
+            <small>Products at or below their alert level.</small>
+        </div>
+    </div>
+
+    <div class="feed-panels">
+
+        <section class="feed-panel">
+            <h2>Add Feed Product</h2>
+
+            <form method="POST" action="{{ url_for('add_feed_product') }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label>Feed Name</label>
+                <select name="name" required>
+                    <option value="">Select feed type</option>
+                    <option value="Chick Mash">Chick Mash</option>
+                    <option value="Growers Mash">Growers Mash</option>
+                    <option value="Layers Mash">Layers Mash</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label>Low Stock Alert Level (kg)</label>
+                <input type="number" name="low_stock_level"
+                       min="0" step="0.01" value="50" required>
+
+                <button type="submit">Add Feed Product</button>
+            </form>
+        </section>
+
+        <section class="feed-panel">
+            <h2>Record Feed Purchase</h2>
+
+            <form method="POST"
+                  action="{{ url_for('record_feed_purchase') }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label>Feed Product</label>
+                <select name="feed_id" required>
+                    <option value="">Select feed</option>
+                    {% for feed in feeds %}
+                    <option value="{{ feed.id }}">{{ feed.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <label>Quantity (kg)</label>
+                <input type="number" name="quantity_kg"
+                       min="0.01" step="0.01" required>
+
+                <label>Cost per kg (KSh)</label>
+                <input type="number" name="unit_cost"
+                       min="0" step="0.01" required>
+
+                <label>Supplier</label>
+                <input type="text" name="supplier">
+
+                <label>Purchase Date</label>
+                <input type="date" name="purchase_date"
+                       max="{{ today }}" value="{{ today }}" required>
+
+                <button type="submit">Save Purchase</button>
+            </form>
+        </section>
+
+        <section class="feed-panel">
+            <h2>Record Daily Consumption</h2>
+
+            <form method="POST"
+                  action="{{ url_for('record_feed_consumption') }}">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label>Feed Product</label>
+                <select name="feed_id" required>
+                    <option value="">Select feed</option>
+                    {% for feed in feeds %}
+                    <option value="{{ feed.id }}">
+                        {{ feed.name }} —
+                        {{ "%.2f"|format(feed.current_stock) }} kg available
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label>Flock / Batch</label>
+                <select name="flock_id" required>
+                    <option value="">Select flock</option>
+                    {% for flock in flocks %}
+                    <option value="{{ flock.id }}">
+                        {{ flock.batch_number }}
+                        ({{ flock.current_quantity }} birds)
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label>Quantity Consumed (kg)</label>
+                <input type="number" name="quantity_kg"
+                       min="0.01" step="0.01" required>
+
+                <label>Consumption Date</label>
+                <input type="date" name="consumption_date"
+                       max="{{ today }}" value="{{ today }}" required>
+
+                <label>Notes</label>
+                <textarea name="notes" rows="2"></textarea>
+
+                <button type="submit">Record Consumption</button>
+            </form>
+        </section>
+
+    </div>
+
+    <section class="feed-table-panel">
+        <h2>Current Feed Stock</h2>
+
+        {% if feeds %}
+        <div class="table-responsive">
+            <table class="feed-table">
+                <thead>
+                    <tr>
+                        <th>Feed Product</th>
+                        <th>Total Purchased</th>
+                        <th>Total Consumed</th>
+                        <th>Available Stock</th>
+                        <th>Alert Level</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for feed in feeds %}
+                    <tr>
+                        <td>{{ feed.name }}</td>
+                        <td>{{ "%.2f"|format(feed.total_purchased) }} kg</td>
+                        <td>{{ "%.2f"|format(feed.total_consumed) }} kg</td>
+                        <td>
+                            <strong>
+                                {{ "%.2f"|format(feed.current_stock) }} kg
+                            </strong>
+                        </td>
+                        <td>{{ "%.2f"|format(feed.low_stock_level) }} kg</td>
+                        <td>
+                            {% if feed.current_stock <= feed.low_stock_level %}
+                                <span class="stock-low">Low Stock</span>
+                            {% else %}
+                                <span class="stock-good">In Stock</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p>No feed products have been added yet.</p>
+        {% endif %}
+    </section>
+
+</div>
+{% endblock %}

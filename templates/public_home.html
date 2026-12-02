@@ -1,0 +1,87 @@
+{% extends "base_public.html" %}
+
+{% block title %}PoultryPro | Smart Poultry Management{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="hero-tag">SMART POULTRY FARMING</span>
+
+        <h1>Manage Your Poultry Farm the Smarter Way</h1>
+
+        <p>
+            PoultryPro helps poultry farmers manage flocks, feed,
+            egg production, sales, inventory, finances and farm health
+            from one convenient system.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="{{ url_for('register') }}" class="primary-btn">
+                Get Started
+            </a>
+
+            <a href="{{ url_for('website.products') }}" class="secondary-btn">
+                Explore Features
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="features-section">
+    <div class="section-heading">
+        <h2>Everything Your Poultry Farm Needs</h2>
+        <p>Manage your daily farm activities in one place.</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <div class="feature-icon">🐔</div>
+            <h3>Flock Management</h3>
+            <p>Keep records of your birds, flock sizes and transfers.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🥚</div>
+            <h3>Egg Production</h3>
+            <p>Track daily egg production, sales and performance.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🌾</div>
+            <h3>Feed Management</h3>
+            <p>Monitor feed purchases, consumption and stock levels.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">💰</div>
+            <h3>Financial Management</h3>
+            <p>Record income, expenses and monitor farm profitability.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">🏥</div>
+            <h3>Health Management</h3>
+            <p>Maintain vaccination and treatment records.</p>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Farm Reports</h3>
+            <p>Make better decisions using organized farm records.</p>
+        </div>
+
+    </div>
+</section>
+
+<section class="cta-section">
+    <h2>Take Control of Your Poultry Farm</h2>
+    <p>Start managing your poultry business with PoultryPro.</p>
+
+    <a href="{{ url_for('register') }}" class="primary-btn">
+        Create Your Account
+    </a>
+</section>
+
+{% endblock %}

@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link rel="stylesheet" 
+      href="{{url_for('static',filename='css/health_vaccination.css')}}">
+
+<div class="container-fluid py-4 health-page">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Health & Vaccination</h2>
+            <p class="text-muted">
+                Manage poultry health, vaccinations and treatments.
+            </p>
+        </div>
+        <span class="badge bg-success p-2">PoultryPro</span>
+    </div>
+
+    <!-- STATISTICS -->
+
+    <div class="row mb-4">
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Vaccinations</h6>
+                <h2 class="text-primary">{{ vaccination_count }}</h2>
+                <small>Total vaccination records</small>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Treatments</h6>
+                <h2 class="text-success">{{ treatment_count }}</h2>
+                <small>Total treatment records</small>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card shadow-sm border-0 p-3">
+                <h6 class="text-muted">Disease Cases</h6>
+                <h2 class="text-danger">{{ disease_count }}</h2>
+                <small>Total disease records</small>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- DATA ENTRY FORM -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Enter New Health Record</h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST"
+                  action="{{ url_for('add_health_record') }}">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="row">
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Select Flock *</label>
+                        <select name="flock_id"
+                                class="form-select"
+                                required>
+                            <option value="">Choose flock</option>
+                            {% for flock in flocks %}
+                                <option value="{{ flock.id }}">
+                                    {{ flock.batch_number }}
+                                    ({{ flock.current_quantity }} birds)
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Record Type *</label>
+                        <select name="record_type"
+                                class="form-select"
+                                required>
+                            <option value="">Select type</option>
+                            <option value="Vaccination">Vaccination</option>
+                            <option value="Treatment">Treatment</option>
+                            <option value="Disease">Disease</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label">Record Date *</label>
+                        <input type="date"
+                               name="record_date"
+                               class="form-control"
+                               value="{{ today }}"
+                               max="{{ today }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">
+                            Vaccine / Medicine / Disease Name
+                        </label>
+                        <input type="text"
+                               name="product_name"
+                               class="form-control"
+                               placeholder="e.g. Newcastle vaccine">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Dosage</label>
+                        <input type="text"
+                               name="dosage"
+                               class="form-control"
+                               placeholder="e.g. 1 dose per bird">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Affected Birds</label>
+                        <input type="number"
+                               name="affected_birds"
+                               class="form-control"
+                               min="0"
+                               value="0">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Next Vaccination / Review Date</label>
+                        <input type="date"
+                               name="next_due_date"
+                               class="form-control"
+                               min="{{ today }}">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Symptoms / Observations</label>
+                        <textarea name="symptoms"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Describe symptoms or observations"></textarea>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Action Taken</label>
+                        <textarea name="action_taken"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Treatment or action taken"></textarea>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Administered By</label>
+                        <input type="text"
+                               name="administered_by"
+                               class="form-control"
+                               placeholder="Veterinary officer / Farm attendant">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Additional Notes</label>
+                        <textarea name="notes"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Additional information"></textarea>
+                    </div>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-success px-4">
+                    Save Health Record
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- UPCOMING REMINDERS -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-warning">
+            <h5 class="mb-0">Upcoming Vaccination / Review Dates</h5>
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Flock</th>
+                        <th>Record</th>
+                        <th>Vaccine / Medicine</th>
+                        <th>Due Date</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in upcoming %}
+                    <tr>
+                        <td>{{ item.batch_number }}</td>
+                        <td>{{ item.record_type }}</td>
+                        <td>{{ item.product_name or '-' }}</td>
+                        <td>{{ item.next_due_date }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            No upcoming reminders.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+    <!-- HEALTH HISTORY -->
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Health Records History</h5>
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-striped table-hover">
+
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Flock</th>
+                        <th>Type</th>
+                        <th>Product / Disease</th>
+                        <th>Dosage</th>
+                        <th>Affected Birds</th>
+                        <th>Next Due</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                    <tr>
+                        <td>{{ record.record_date }}</td>
+
+                        <td>{{ record.batch_number }}</td>
+
+                        <td>
+                            {% if record.record_type == 'Vaccination' %}
+                                <span class="badge bg-primary">
+                                    Vaccination
+                                </span>
+                            {% elif record.record_type == 'Treatment' %}
+                                <span class="badge bg-success">
+                                    Treatment
+                                </span>
+                            {% else %}
+                                <span class="badge bg-danger">
+                                    Disease
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ record.product_name or '-' }}</td>
+
+                        <td>{{ record.dosage or '-' }}</td>
+
+                        <td>{{ record.affected_birds }}</td>
+
+                        <td>{{ record.next_due_date or '-' }}</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-4">
+                            No health records have been entered yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

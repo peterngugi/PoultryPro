@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Flock Management | PoultryPro{% endblock %}
+
+{% block content %}
+
+<div class="flock-page">
+
+    <div class="flock-header">
+
+        <div>
+            <h1>Flock Management</h1>
+            <p>Manage your poultry batches and bird population.</p>
+        </div>
+
+        <a href="{{ url_for('add_flock') }}" class="flock-add-btn">
+            + Register New Flock
+        </a>
+
+    </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="flock-summary">
+
+        <div class="flock-summary-card">
+            <span>Registered Batches</span>
+            <h2>{{ total_flocks }}</h2>
+        </div>
+
+        <div class="flock-summary-card">
+            <span>Total Birds Purchased</span>
+            <h2>{{ total_received }}</h2>
+        </div>
+
+        <div class="flock-summary-card">
+            <span>Current Bird Population</span>
+            <h2>{{ total_birds }}</h2>
+        </div>
+
+    </div>
+
+
+    <!-- FLOCK TABLE -->
+
+    <div class="flock-table-panel">
+
+        <div class="flock-table-heading">
+            <div>
+                <h2>Registered Poultry Batches</h2>
+                <p>All your layer flocks are listed below.</p>
+            </div>
+        </div>
+
+        {% if flocks %}
+
+        <div class="table-responsive">
+
+            <table class="flock-table">
+
+                <thead>
+                    <tr>
+                        <th>Batch Number</th>
+                        <th>Breed</th>
+                        <th>Purchased</th>
+                        <th>Current Birds</th>
+                        <th>Poultry House</th>
+                        <th>Purchase Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for flock in flocks %}
+
+                    <tr>
+
+                        <td>
+                            <strong>{{ flock.batch_number }}</strong>
+                        </td>
+
+                        <td>{{ flock.breed }}</td>
+
+                        <td>{{ flock.quantity_received }}</td>
+
+                        <td>
+                            <span class="bird-count">
+                                {{ flock.current_quantity }}
+                            </span>
+                        </td>
+
+                        <td>{{ flock.house_name or 'Not assigned' }}</td>
+
+                        <td>{{ flock.purchase_date }}</td>
+
+                        <td>
+                            <a class="view-flock-btn"
+                               href="{{ url_for('flock_detail', flock_id=flock.id) }}">
+                                View Details
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="flock-empty">
+
+            <span>🐔</span>
+
+            <h3>No Poultry Batches Registered</h3>
+
+            <p>
+                Start by registering your first batch of layers.
+            </p>
+
+            <a href="{{ url_for('add_flock') }}" class="flock-add-btn">
+                Register Your First Flock
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

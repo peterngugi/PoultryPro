@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PoultryPro Solutions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/website.css') }}">
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">🐔 PoultryPro <span>Smart Poultry Farming</span></div>
+    <nav>
+        <a href="{{ url_for('website.home') }}">Home</a>
+        <a href="{{ url_for('website.about') }}">About</a>
+        <a href="{{ url_for('website.products') }}">Products</a>
+        <a href="{{ url_for('website.contact') }}">Contact</a>
+    </nav>
+    <div class="nav-buttons">
+        <a class="login-btn" href="{{ url_for('login') }}">Login</a>
+        <a class="register-btn" href="{{ url_for('register') }}">Register</a>
+    </div>
+</header>
+
+<section class="features">
+    <div class="section-heading">
+        <h2>Our Poultry Management Solutions</h2>
+        <p>Everything you need to manage your poultry farm.</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <h3>Flock Management</h3>
+            <p>Bird registration, population and mortality tracking.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>Egg Production</h3>
+            <p>Daily production records and egg stock management.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>Feed Management</h3>
+            <p>Feed purchasing, consumption and stock monitoring.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>Health Management</h3>
+            <p>Vaccination, treatment and disease records.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>Inventory Management</h3>
+            <p>Farm supplies and inventory tracking.</p>
+        </div>
+
+        <div class="feature-card">
+            <h3>Financial Management</h3>
+            <p>Income, expenses and profitability reports.</p>
+        </div>
+
+    </div>
+</section>
+
+<footer>
+    <h3>PoultryPro</h3>
+    <p>Manage your poultry farm smarter.</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="finance-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="finance-heading">
+        <h2>💰 Financial Management</h2>
+        <p>Monitor your poultry farm income, expenses and profitability.</p>
+    </div>
+
+
+    <!-- FINANCIAL SUMMARY -->
+
+    <div class="finance-summary">
+
+        <div class="summary-card summary-income">
+            <span>💵 TOTAL INCOME</span>
+            <h3>KSh {{ "%.2f"|format(total_income) }}</h3>
+        </div>
+
+        <div class="summary-card summary-expense">
+            <span>💸 TOTAL EXPENSES</span>
+            <h3>KSh {{ "%.2f"|format(total_expenses) }}</h3>
+        </div>
+
+        <div class="summary-card summary-profit">
+            <span>📊 NET PROFIT / LOSS</span>
+            <h3>KSh {{ "%.2f"|format(net_profit) }}</h3>
+        </div>
+
+    </div>
+
+
+    <!-- RECORD TRANSACTION -->
+
+    <div class="finance-panel">
+
+        <div class="finance-panel-header">
+            <h5>➕ Record Financial Transaction</h5>
+        </div>
+
+        <div class="finance-panel-body">
+
+            <form method="POST"
+                  action="{{ url_for('add_financial_record') }}"
+                  class="finance-form">
+
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <div class="row">
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Transaction Type</label>
+
+                            <select name="record_type"
+                                    class="form-control" required>
+                                <option value="">Select Type</option>
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Category</label>
+
+                            <select name="category"
+                                    class="form-control" required>
+
+                                <option value="">Select Category</option>
+                                <option value="Other Sales">Other Sales</option>
+                                <option value="Manure Sales">Manure Sales</option>
+                                <option value="Bird Sales">Bird Sales</option>
+                                <Option value="Egg Sales">Egg Sales</Option>
+                                <option value="Medicine">Medicine</option>
+                                <option value="Vaccines">Vaccines</option>
+                                <option value="Labour">Labour</option>
+                                <option value="Electricity">Electricity</option>
+                                <option value="Water">Water</option>
+                                <option value="Transport">Transport</option>
+                                <option value="Repairs">Repairs</option>
+                                <option value="Other">Other</option>
+
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label>Amount (KSh)</label>
+
+                            <input type="number"
+                                   name="amount"
+                                   class="form-control"
+                                   min="0.01"
+                                   step="0.01"
+                                   required>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Description</label>
+
+                            <input type="text"
+                                   name="description"
+                                   class="form-control"
+                                   placeholder="Enter transaction description">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Transaction Date</label>
+
+                            <input type="date"
+                                   name="transaction_date"
+                                   class="form-control"
+                                   value="{{ today }}"
+                                   required>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Payment Method</label>
+
+                            <select name="payment_method"
+                                    class="form-control">
+
+                                <option value="">Select Payment Method</option>
+                                <option value="Cash">Cash</option>
+                                <option value="M-Pesa">M-Pesa</option>
+                                <option value="Bank">Bank</option>
+                                <option value="Other">Other</option>
+
+                            </select>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Reference Number</label>
+
+                            <input type="text"
+                                   name="reference_number"
+                                   class="form-control"
+                                   placeholder="Optional reference">
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label>Notes</label>
+
+                            <textarea name="notes"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Additional transaction notes"></textarea>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <button type="submit" class="finance-btn">
+                    💾 Save Transaction
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRANSACTION HISTORY -->
+
+    <div class="finance-panel">
+
+        <div class="finance-panel-header">
+            <h5>📋 Financial Transactions</h5>
+        </div>
+
+        <div class="finance-panel-body">
+
+            <div class="table-responsive">
+
+                <table class="finance-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Type</th>
+                            <th>Category</th>
+                            <th>Description</th>
+                            <th>Amount</th>
+                            <th>Payment Method</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in records %}
+
+                        <tr>
+
+                            <td>{{ record.transaction_date }}</td>
+
+                            <td>
+                                {% if record.record_type == 'income' %}
+                                    <span class="income-label">Income</span>
+                                {% else %}
+                                    <span class="expense-label">Expense</span>
+                                {% endif %}
+                            </td>
+
+                            <td>{{ record.category }}</td>
+
+                            <td>{{ record.description or '-' }}</td>
+
+                            <td>
+                                <strong>
+                                    KSh {{ "%.2f"|format(record.amount) }}
+                                </strong>
+                            </td>
+
+                            <td>{{ record.payment_method or '-' }}</td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="6" class="empty-message">
+                                No financial transactions recorded yet.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORT BUTTON -->
+
+    <a href="{{ url_for('financial_reports') }}"
+       class="report-btn">
+        📊 View Financial Reports →
+    </a>
+
+
+</div>
+
+{% endblock %}
